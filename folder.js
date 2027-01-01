@@ -359,7 +359,7 @@ for(const [selector,en] of [['#ask .dismissText','Cancel'],['#share span','Journ
 }
 const strings=labels.map(([el,en])=>[el,el.textContent,en]);
 function switchLanguage(){
- english=!english;
+ english=!english;if(photoReady)stampLabel();
  for(const [el,zh,en] of strings)el.textContent=tr(zh,en);
  for(const el of [document.querySelector('.post'),$('camera'),$('print'),$('ask')])el.lang=tr('zh-CN','en');
  const lang=$('language');
@@ -443,9 +443,53 @@ async function originalStamp(file){
    return y+'/'+mo+'/'+d+' '+h+':'+min;
  }catch{return ''}
 }
-function setPhoto(img,stamp){
+let stampSource='sample';
+const editor=document.createElement('dialog');
+editor.style.width='min(420px,92vw)';
+editor.setAttribute('aria-labelledby','stampHeading');
+editor.innerHTML='<form><h2 id="stampHeading"></h2><p style="font-size:14px;margin-bottom:16px"></p><input type="datetime-local" required min="0001-01-01T00:00" max="9999-12-31T23:59" aria-labelledby="stampHeading" style="display:block;width:100%;min-width:0;box-sizing:border-box;border:none;background:transparent;color:#30363b;font:16px Helvetica,Arial,sans-serif;padding:8px 0"><div class="actions"><button type="button"></button><button type="submit" style="color:#0752ca"></button></div></form>';
+document.body.append(editor);
+const field=editor.querySelector('input');
+const stampEl=$('stamp');
+const style=document.createElement('style');
+style.textContent='#stamp[data-edit]{cursor:pointer;padding:7px;margin:-7px}#stamp[data-edit]:empty::before{content:attr(data-edit)}';
+document.head.append(style);
+function stampLabel(){
+ stampEl.dataset.edit=tr('填写拍摄时间','Add capture time');
+ stampEl.title=tr('核对拍摄时间','Check capture time');
+ stampEl.tabIndex=0;
+ stampEl.setAttribute('role','button');
+ stampEl.setAttribute('aria-label',stampEl.title+' '+stampEl.textContent);
+}
+function editStamp(){
+ const missing=!stampEl.textContent;
+ const msg={
+  exif:tr('来自照片的原始拍摄时间（EXIF）。','Original capture time from photo metadata (EXIF).'),
+  camera:tr('来自本次拍摄的设备时间。','Device time at capture.'),
+  manual:tr('已手动确认拍摄时间。','Manually confirmed capture time.'),
+  missing:tr('未读到拍摄时间。下方是文件修改时间，可能与拍摄时间不同。请核对后再保存。','No capture time found. Check the file modification time below before saving.'),
+  unknown:tr('未读到拍摄时间，可以手动填写或留空。','No capture time found. Enter it or leave it blank.')
+ };
+ $('stampHeading').textContent=tr('拍摄时间','Capture time');
+ editor.querySelector('p').textContent=msg[stampSource];
+ field.value=(stampEl.textContent||stampEl.dataset.suggestion||'').replaceAll('/','-').replace(' ','T');
+ editor.querySelector('button').textContent=missing?tr('留空','Leave blank'):tr('取消','Cancel');
+ editor.querySelector('[type=submit]').textContent=tr('确认','Confirm');
+ editor.showModal();
+}
+editor.querySelector('button').onclick=()=>editor.close();
+editor.querySelector('form').onsubmit=e=>{
+ e.preventDefault();
+ if(!field.value)return;
+ stampEl.textContent=field.value.slice(0,16).replaceAll('-','/').replace('T',' ');
+ stampSource='manual';stampLabel();editor.close();
+};
+stampEl.onclick=e=>{if(photoReady){e.stopPropagation();editStamp()}};
+stampEl.onkeydown=e=>{if(photoReady&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();editStamp()}};
+function setPhoto(img,stamp,source='camera',suggestion=''){
+ stampSource=source;stampEl.dataset.suggestion=suggestion;
  const src=square(img,1440).toDataURL('image/jpeg',.95);
- displayPhoto(src);$('stamp').textContent=stamp;photoReady=true;
+ displayPhoto(src);$('stamp').textContent=stamp;photoReady=true;stampLabel();
  animate($('photo'),[{opacity:.1},{opacity:1}],800)
 }
 let decoderLoad;
@@ -485,9 +529,11 @@ $('fileInput').onchange=$('cameraInput').onchange=async e=>{
        new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),45000)})
      ]);
    }
-   setPhoto(bitmap||im,stamp);
+   const modified=Number(file.lastModified);
+   const suggestion=!stamp&&modified>0&&modified<Date.now()-60000?dateText(new Date(modified)):'';
+   setPhoto(bitmap||im,stamp,fromCamera?'camera':stamp?'exif':suggestion?'missing':'unknown',suggestion);
    if(progress)$('toast').classList.remove('show');
-   if(!stamp)say(tr('未读取到拍摄时间，已留空。','Capture time unavailable. The timestamp was left blank.'));
+   if(!stamp&&page==='journal')editStamp();
    else if(!progress)$('toast').classList.remove('show');
  }catch{
    say(tr('照片读取失败，请导出为 JPEG 后重试。','Could not open photo. Export as JPEG and try again.'));
@@ -539,7 +585,8 @@ $('confirmShare').onclick=async()=>{
  $('confirmShare').disabled=true;
  try{
    await $('preview').decode();await parent.journals.add(entry());$('ask').close();
-   $('wish').value='';$('wish').oninput();$('byline').value='';$('byline').oninput();cities.reset();displayPhoto(sample);$('stamp').textContent='2025/05/29 16:33';photoReady=false
+   $('wish').value='';$('wish').oninput();$('byline').value='';$('byline').oninput();cities.reset();displayPhoto(sample);$('stamp').textContent='2025/05/29 16:33';photoReady=false;
+   for(const attr of ['data-edit','data-suggestion','title','tabindex','role','aria-label'])stampEl.removeAttribute(attr);
  }catch{$('ask').close();say(tr('无法保存，请允许浏览器存储或直接下载拍立得。','Allow browser storage or save your instant photo directly.'))}
  finally{$('confirmShare').disabled=false}
 };
