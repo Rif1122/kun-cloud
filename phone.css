@@ -1,0 +1,73 @@
+#play-effects{position:fixed;z-index:16;bottom:max(14px,env(safe-area-inset-bottom));right:20px;font:13px/42px sans-serif;color:#555}
+.motion-on .cloud-motion{animation:cloud-drift 11s ease-in-out infinite}
+.branch-field{position:absolute;left:50%;top:50%;transform:translate3d(-50%,-50%,0) scale(1.12);animation:daylight 18s ease-in-out infinite;pointer-events:none}
+.sun .branch-field canvas{position:absolute;inset:0;display:block;filter:none}
+.branch-field canvas:not(:first-child){animation:wind 10s ease-in-out infinite;will-change:transform}
+.sun.still .branch-field,.sun.still canvas{animation:none!important}
+@keyframes daylight{
+ 0%,100%{transform:translate3d(-50%,-50%,0) scale(1.12);opacity:.94}
+ 48%{transform:translate3d(-48.8%,-51.2%,0) scale(1.13);opacity:.8}
+}
+@keyframes wind{
+ 0%,100%{transform:rotate(0)}
+ 19%{transform:rotate(var(--bend))}
+ 26%{transform:rotate(calc(var(--bend)*.4))}
+ 32%{transform:rotate(calc(var(--bend)*.6))}
+ 48%{transform:rotate(calc(var(--back)*.46))}
+ 56%{transform:rotate(0)}
+ 72%{transform:rotate(var(--back))}
+ 83%{transform:rotate(calc(var(--bend)*.31))}
+ 91%{transform:rotate(calc(var(--back)*.21))}
+}
+@media(max-width:1000px),(pointer:coarse){
+ .sun{background-image:url(media/shadow-mobile.webp)}
+ #mist{object-fit:cover}
+ html,body{-webkit-text-size-adjust:100%;overscroll-behavior:none}
+ .cloud,.nav,.house,.logo-link,#source,#zero{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+ .gallery .cloud{touch-action:pan-y}
+}
+@media(max-aspect-ratio:4/5){
+ #stage,#landing{--rise:clamp(0px,calc((var(--vh1440) - 1760px)*.28),525px)}
+ #landing .nav{top:calc(890px + var(--rise)*.16);width:300px;height:174px}
+ #landing .nav .zh{font-size:64px}
+ #landing .nav .en{font-size:46px;top:85px}
+ #landing .intro{font-size:36px;width:1340px;top:calc(1160px + var(--rise));line-height:1.72}
+ #landing .cloud-control{width:1460px;height:821px;left:-24px;top:calc(41px - var(--rise)*.32)}
+ #stage .logo-link{width:1020px;left:210px;top:calc(-252px - var(--rise)*.67)}
+ #stage .house{top:calc(-322px - var(--rise));height:154px;width:154px;left:28px}
+ #stage .house img{width:85px}
+ #stage .focus .top span,#stage .focus .bottom .focus-pair span{font-size:35px;line-height:44px;max-width:600px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ #stage .focus .top{top:-74px}
+ #stage .focus .bottom{top:calc(100% + 19px)}
+ #stage .focus .corner{width:23px;height:23px}
+ #stage .focus .top .focus-pair{height:45px}
+ #stage .ruler,#stage #dial{translate:0 calc(63px + var(--rise)*.51)}
+ #stage nav{top:calc(1080px + var(--rise)*.63);font-size:53px;line-height:1.25}
+ #stage #zero{top:7px;left:50%;font-size:46px;min-height:135px}
+ #stage #searchform,#stage #source{min-height:160px}
+ #stage #source{align-items:flex-end;text-align:right}
+ #stage #search,#stage #sourceEnglish,#stage #zero .mono{font-size:35px}
+ #stage #sourceEnglish{max-width:490px;white-space:normal}
+ #stage #search:focus{font-size:60px;width:1140px}
+ #stage nav:focus-within:has(#search:focus) :is(.source,#zero){visibility:hidden}
+ #stage #places{width:1030px}
+ #stage .menu{max-height:min(835px,calc(var(--vh1440)*.46))}
+ #stage .menu button{min-height:170px}
+ #stage #clear{width:130px;top:34px;height:130px}
+ #stage:has(.paper.open) .backdrop{inset:-1400px 0;background:#ffffff85}
+ #stage .paper.open,#stage .paper-text.open,#stage .gallery.reading .current{scale:2.55}
+ #stage .paper-text .close{top:-70px;height:66px;width:76px;right:-8px;bottom:auto}
+ #stage .paper-text .wish{line-height:23px;font-size:18px;max-height:65px;overflow-y:auto;pointer-events:auto}
+ #stage .paper-text:not(.open) .wish,#stage .paper-text:not(.open) #removeLocal{pointer-events:none}
+ #stage .paper-text.local .wish{max-height:127px}
+ #stage #removeLocal{font-size:17px;min-height:42px;bottom:2px}
+ #stage .paper-text .author{font-size:16px}
+}
+@media(min-aspect-ratio:7/10) and (max-aspect-ratio:4/5){
+ #stage nav{top:1040px}
+ #stage .house{top:-350px}
+ #stage #dial,#stage .ruler{translate:0 32px}
+ #stage .paper.open,#stage .paper-text.open,#stage .gallery.reading .current{scale:2.14}
+ #landing .intro{top:1110px;font-size:29px}
+}
+
