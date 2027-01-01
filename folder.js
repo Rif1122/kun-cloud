@@ -408,7 +408,7 @@ $('photo').onclick=$('upload').onclick=()=>$('fileInput').click();
 const dateText=(date)=>date.getFullYear()+'/'+[date.getMonth()+1,date.getDate()].map(n=>('0'+n).slice(-2)).join('/')+' '+[date.getHours(),date.getMinutes()].map(n=>('0'+n).slice(-2)).join(':');
 function square(img,size){
  const c=document.createElement('canvas');c.width=c.height=size;
- const g=c.getContext('2d'),w=img.videoWidth||img.naturalWidth,h=img.videoHeight||img.naturalHeight,m=Math.min(w,h);
+ const g=c.getContext('2d'),w=img.videoWidth||img.naturalWidth||img.width,h=img.videoHeight||img.naturalHeight||img.height,m=Math.min(w,h);
  g.fillStyle='white';g.fillRect(0,0,size,size);g.drawImage(img,(w-m)/2,(h-m)/2,m,m,0,0,size,size);return c
 }
 function setPhoto(img){
@@ -416,10 +416,48 @@ function setPhoto(img){
  displayPhoto(src);$('stamp').textContent=dateText(new Date());photoReady=true;
  animate($('photo'),[{opacity:.1},{opacity:1}],800)
 }
+let decoderLoad;
+function ensureDecoder(){
+ if(window.HeicTo)return Promise.resolve(window.HeicTo);
+ if(!decoderLoad)decoderLoad=new Promise((resolve,reject)=>{
+   const s=document.createElement('script');
+   s.src='heic.js?v=1.6.7';
+   s.onload=()=>window.HeicTo?resolve(window.HeicTo):reject(Error('decoder'));
+   s.onerror=()=>reject(Error('decoder'));
+   document.head.append(s);
+ }).catch(err=>{decoderLoad=null;throw err});
+ return decoderLoad;
+}
+$('fileInput').accept='image/*,.heic,.heif,image/heic,image/heif';
+let loadingPhoto=false;
 $('fileInput').onchange=$('cameraInput').onchange=async e=>{
- const file=e.target.files[0];if(!file)return;e.target.value='';
- const im=new Image();im.src=URL.createObjectURL(file);
- try{await im.decode();setPhoto(im)}catch{say(tr('无法读取这张照片，请试试 JPG、PNG 或 WebP。','Choose a JPG, PNG or WebP photo.'))}finally{URL.revokeObjectURL(im.src)}
+ const file=e.target.files[0];e.target.value='';
+ if(!file||loadingPhoto)return;
+ loadingPhoto=true;
+ const controls=['photo','upload','capture','download','share'].map($);
+ controls.forEach(b=>b.disabled=true);
+ const im=new Image(),url=URL.createObjectURL(file);
+ let timer,bitmap,progress=false;
+ try{
+   im.src=url;
+   try{await im.decode()}
+   catch{
+     const sig=String.fromCharCode(...new Uint8Array(await file.slice(4,12).arrayBuffer()));
+     if(!/\.hei[cf]$/i.test(file.name)&&!/^image\/hei[cf]/i.test(file.type)&&!/^ftyp(hei[cx]|hev[cx]|mif1|msf1)/.test(sig))throw Error('format');
+     say(tr('正在读取 HEIC 照片…','Opening HEIC photo…'));clearTimeout(toasting);progress=true;
+     bitmap=await Promise.race([
+       ensureDecoder().then(convert=>convert({blob:file,type:'bitmap'})),
+       new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),45000)})
+     ]);
+   }
+   setPhoto(bitmap||im);
+   if(progress)$('toast').classList.remove('show');
+ }catch{
+   say(tr('照片读取失败，请导出为 JPEG 后重试。','Could not open photo. Export as JPEG and try again.'));
+ }finally{
+   clearTimeout(timer);bitmap?.close();URL.revokeObjectURL(url);
+   controls.forEach(b=>b.disabled=false);loadingPhoto=false;
+ }
 };
 const cam=$('camera'),video=cam.querySelector('video');
 function stop(){video.srcObject?.getTracks().forEach(t=>t.stop());video.srcObject=null}
