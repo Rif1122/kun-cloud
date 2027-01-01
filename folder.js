@@ -28,6 +28,16 @@ function outline(cls,fill){
  const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('fill',fill);svg.append(path);
  return svg
 }
+// Join the tab and full sheet as one translucent outline. Keep the original hit area.
+{
+ const stock=document.querySelector('#collect .middle .stock');
+ stock.setAttribute('viewBox','0 0 1340 340');
+ stock.querySelector('path').setAttribute('d',
+ 'M0 91 Q0 80 11 80 H954 Q960 80 963 73 L993 9 C996 2 999 0 1003 0 H1258 C1263 0 1266 4 1268 10 L1291 73 Q1294 80 1300 80 H1329 Q1340 80 1340 91 V329 Q1340 340 1329 340 H11 Q0 340 0 329 Z');
+ const plate=document.createElement('style');
+ plate.textContent='@media(aspect-ratio > 4/5){#collect .stack .middle{clip-path:none}#collect .middle .stock{left:-956px;top:0;width:1340px;height:340px}}';
+ document.head.append(plate);
+}
 const pagePapers={};
 for(const [id,fill] of [['profile','#ffe2d3ed'],['journal','#f3f3f3ed'],['notice','#f2f2f267']]){
  const root=$(id),base=root.querySelector('.base'),tab=root.querySelector('.tab');
