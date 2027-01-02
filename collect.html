@@ -34,7 +34,7 @@
 <span id="count">0 / 90</span>
 <label class="signature">—— <input id="byline" aria-label="填写观测人" placeholder="填写观测人" maxlength="20"></label>
 </div>
-<button id="share" class="flag"><b>Share</b><svg class="ink-icon" aria-hidden="true" preserveAspectRatio="none" overflow="visible"  width="50.7951" height="24.9951" viewBox="0 0 50.7951 24.9951" fill="none" xmlns="http://www.w3.org/2000/svg">
+<button id="share" title="保存到本浏览器的观测员手记" class="flag"><b>Share</b><svg class="ink-icon" aria-hidden="true" preserveAspectRatio="none" overflow="visible"  width="50.7951" height="24.9951" viewBox="0 0 50.7951 24.9951" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="Vector">
 <path d="M22.3003 15.4732C22.3003 20.0746 17.3082 23.8049 11.1501 23.8049C4.99208 23.8049 0 20.0746 0 15.4732C0 10.8717 4.99208 7.14146 11.1501 7.14146C17.3082 7.14146 22.3003 10.8717 22.3003 15.4732Z" fill="white"/>
 <path d="M42.1227 12.4975C42.1227 19.3998 34.6346 24.9951 25.3975 24.9951C16.1605 24.9951 8.67233 19.3998 8.67233 12.4975C8.67233 5.59534 16.1605 0 25.3975 0C34.6346 0 42.1227 5.59534 42.1227 12.4975Z" fill="white"/>
@@ -105,8 +105,8 @@ Too Many Lies — 2026
 <p>通过横向滑动、地点检索及手记分类，浏览来自世界各地的云朵影像，探索站长与观测员留下的天空记录。点击照片即可展开完整手记。</p>
 <p lang="en">Browse photographs of clouds from around the world by scrolling horizontally, searching by location or filtering by journal type. Select a photograph to explore the full journal entry recorded by the Stationmaster or fellow observers.</p>
 <h3>采云 <span lang="en">Collect</span></h3>
-<p>从相册中选取你想分享的云，或拍下此刻的天空，写下属于你的采云手记。填写观测日期、地点、署名及留言，即可生成并保存专属拍立得。</p>
-<p lang="en">Choose a cloud you’d like to share from your photo library, or capture the sky as it is now, and write your own Cloud Journal entry. Add the date, location, your name and a personal note to create and save your own instant photo.</p>
+<p>从相册中选取你想分享的云，或拍下此刻的天空，写下属于你的采云手记。下载的拍立得只保留照片、坐标、拍摄时间与站点标识。点击「传送观云」会将照片、留言、地点与署名直接保存至当前浏览器的观测员手记，不会公开发布。</p>
+<p lang="en">Choose a cloud you’d like to share from your photo library, or capture the sky as it is now, and write your own Cloud Journal entry. The instant print omits your note and signature. Share saves the complete journal in this browser only.</p>
 <h2>设备权限与隐私保护</h2>
 <strong lang="en">DEVICE PERMISSIONS &amp; PRIVACY</strong>
 <p>本站仅在用户主动选择拍摄功能时请求摄像头访问权限，该权限仅用于拍摄影像，无需开启麦克风。用户可自行拒绝授权，或随时通过浏览器及设备设置撤销相关权限。</p>
@@ -139,5 +139,5 @@ Too Many Lies — 2026
 </div></dialog>
 <dialog id="camera" aria-labelledby="cameraTitle"><button class="dismiss" aria-label="关闭">×</button><h2 id="cameraTitle">拍摄此时此刻的云</h2><video autoplay muted playsinline></video><p id="cameraMsg">正在打开相机…</p><div class="actions"><button id="native">使用设备相机</button><button id="shutter" hidden>拍摄</button><button id="alternative">从相册选择</button></div></dialog>
 <dialog id="print" aria-label="拍立得预览"><img id="result" alt="采云手记拍立得"><a download id="png"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M12 2v14m-6-6 6 6 6-6M3 15v6h18v-6"/></svg><span>储存观云日志</span></a></dialog>
-<dialog id="ask" aria-labelledby="shareTitle"><button class="dismiss" aria-label="关闭">×</button><h2 id="shareTitle">把我的观云小记与大家分享。</h2><p id="sample">本机预览 · 仅保存在此浏览器，尚未公开。</p><div class="actions"><button class="dismissText">取消</button><button id="confirmShare">加入本机手记</button></div></dialog>
-<output id="toast" role="status"></output><script src="atlas.js?v=6"></script><script src="folder.js?v=plate21"></script><script src="sound-switch.js?v=8"></script></body></html>
+
+<output id="toast" role="status"></output><script src="atlas.js?v=6"></script><script src="folder.js?v=paper23"></script><script src="sound-switch.js?v=8"></script></body></html>
