@@ -411,3 +411,32 @@ html.stack-view,html.stack-view body,html.stack-view #desk{overflow:clip;overflo
  html.stack-view body > #sound-switch{position:absolute}
  #collect .stack{bottom:var(--toolbar-room,0px)}
 }
+
+/* V28 — mobile paper edges and non-composited archive dragging. */
+@media(max-aspect-ratio:4/5){
+ #collect .stack button.layer{left:0;width:1440px;border-radius:0}
+ #collect .stack :is(.front,.rear) span{left:260px}
+ #collect .stack .middle span{left:750px}
+ #collect .stack .middle .paper-outline path{transform:translate(1440px,0) scaleX(-1)}
+ #collect .front #guide{left:138px;right:138px}
+ /* Layout-sized paper, not a large transformed backing texture on WebKit. */
+ @supports(zoom:1){
+  #profile.sheet{left:0;transform:none;zoom:var(--fit,1)}
+ }
+ #profile .piece[style]{
+  left:calc(var(--mx,var(--bx)) + var(--x,0px))!important;
+  top:calc(var(--my,var(--by)) + var(--y,0px))!important;
+  transform:rotate(var(--angle));filter:none!important;
+  transition:none;will-change:auto;backface-visibility:visible;
+  -webkit-user-select:none;user-select:none;
+ }
+ #profile .piece.lift{filter:none!important;transition:none;cursor:grabbing}
+ #profile .piece img{-webkit-user-drag:none;pointer-events:none}
+ #profile :is(.piece.cat,.piece.dark,.piece.note){box-shadow:0 5px 9px #16233522}
+ #profile #record{height:3760px;padding-top:133px}
+ #profile #record .bio{line-height:1.42}
+ #profile #record .bio .name{margin:10px 0 12px}
+ #profile #record .story{margin-top:28px;line-height:1.53}
+ #profile #record .pet{top:2250px}
+ #profile #record .songs{top:2280px}
+}
