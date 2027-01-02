@@ -405,6 +405,26 @@ body:has(.paper.open) :is(nav,.house,#dial){visibility:hidden}
  #stage .ruler svg{height:14px}
 
 }
+/* Journal selector only */
+#stage #sources{
+ --edge:1px;--pad:13px;--blur:12px;--lift:6px;
+ width:235px;padding:5px var(--pad);border:var(--edge) solid rgba(255,255,255,.83);
+ border-radius:0;background:rgba(248,248,247,.94);
+ box-shadow:0 var(--lift) calc(3 * var(--lift)) rgba(17,22,30,.13),inset 0 0 0 var(--edge) rgba(255,255,255,.17);
+}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+ #stage #sources{background:linear-gradient(135deg,rgba(255,255,255,.79),rgba(245,245,244,.72));
+ -webkit-backdrop-filter:blur(var(--blur)) saturate(.75);backdrop-filter:blur(var(--blur)) saturate(.75)}
+}
+#stage #sources button{position:relative;border-radius:0;padding:0;min-height:56px;line-height:1.4;color:#282828}
+#stage #sources button+button{border-top:var(--edge) solid rgba(255,255,255,.87)}
+#stage #sources button:is(.chosen,:focus-visible){color:#a94b00}
+@media(hover:hover){#stage #sources button:hover{color:#a94b00}}
+#stage #sources .chosen::after{content:"";position:absolute;right:.24em;top:47%;width:.37em;height:.76em;border:solid currentColor;border-width:0 .11em .11em 0;transform:translateY(-50%) rotate(43deg)}
+@media(max-aspect-ratio:4/5){
+ #stage #sources{--edge:2px;--pad:42px;--blur:40px;--lift:18px;width:764px;bottom:calc(100% + 148px + var(--rise)*.12);padding-block:16px}
+ #stage #sources button{min-height:170px}
+}
 </style></head>
 <body><button id="play-effects" hidden>开启动效</button>
 <script>
