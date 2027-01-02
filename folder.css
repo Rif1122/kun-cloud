@@ -396,11 +396,18 @@ html.stack-view,html.stack-view body,html.stack-view #desk{overflow:clip;overflo
 /* Portrait/phone edition only. The paper shape and its label stay aligned. */
 @media(max-aspect-ratio:4/5){
  html.stack-view,html.stack-view body,html.stack-view #desk{
-  background:#003879 url(a/32be9c44338880b2.png) 35.5% center/cover no-repeat;
+  background:transparent;
  }
- #collect .sky{background-color:#003879;background-position:35.5% center;background-size:cover}
+ #collect .sky{background-position:35.5% center;background-size:cover}
  .stack .middle .paper-outline path{transform:translate(1320px,0) scaleX(-1);transform-origin:0 0;transform-box:view-box}
  .stack .middle span{left:690px}
  #journal #wish,#journal #wish:focus{font-size:36px;line-height:1.45}
  #journal #wish{overflow-wrap:anywhere}
+}
+
+/* A single full-bleed cloud photograph, sized to the complete mobile canvas. */
+@media(max-width:1000px),(pointer:coarse){
+ html.stack-view,html.stack-view body,html.stack-view #desk{background:transparent;overflow:clip}
+ html.stack-view body > #sound-switch{position:absolute}
+ #collect .stack{bottom:var(--toolbar-room,0px)}
 }

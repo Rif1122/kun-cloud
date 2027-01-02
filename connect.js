@@ -105,15 +105,24 @@ document.querySelector('#landing .collect').addEventListener('click',event=>{
  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
  requested=!effects.matches&&!view.open&&!document.documentElement.classList.contains('in-transit');
 });
+function presentFolder(){
+ if(view.open)return;
+ if(!compactDevice){view.showModal();return}
+ // This is an ordinary canvas layer on phones, so Safari can scroll its real content.
+ window.scrollTo(0,0);
+ view.show();
+ for(const scene of document.querySelectorAll('.scene'))scene.inert=true;
+}
 function sync(){
  const hash=location.hash.slice(1), active=['collect','profile','journal','notice'].includes(hash);
  const through=active&&hash==='collect'&&requested&&!effects.matches&&!!frame.animate;
  if(!active||hash!=='collect'){requested=false;finishPassage?.();finishPassage=null}
  if(active){
+  if(compactDevice)view.dataset.folderRoute=hash;
   if(frame.dataset.folderSrc){
    const src=frame.dataset.folderSrc;delete frame.dataset.folderSrc;
    frame.src=src;
-   if(!view.open)view.showModal();
+   presentFolder();
    return;
   }
   if(frame.contentWindow && !frame.contentWindow.routeFolder && compactDevice)return;
@@ -121,7 +130,7 @@ function sync(){
   requested=false;
   const source={image:document.getElementById('home-cloud')};
   if(through)document.dispatchEvent(new CustomEvent('prepare-passage',{detail:source}));
-  if(!view.open)view.showModal();
+  presentFolder();
   const duration=through?2449:0;
   frame.contentWindow.routeFolder?.(hash,duration);
   if(through)finishPassage=cloudPassage(view,frame,duration,source.image);
@@ -130,6 +139,7 @@ function sync(){
   if(arriving && hash==='observe')return;
   frame.contentWindow.routeFolder?.('');
   view.close();
+  if(compactDevice){delete view.dataset.folderRoute;for(const scene of document.querySelectorAll('.scene'))scene.inert=scene.hidden;window.scrollTo(0,0)}
   document.dispatchEvent(new Event('home-visible'))
  }
 }

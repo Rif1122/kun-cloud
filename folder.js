@@ -88,6 +88,15 @@ function shapePage(id,height){
  edge.firstChild.setAttribute('d','M-8 0 H1302 Q1320 0 1320 20 V'+y+
   ' q0 13 12 23 l65 55 q10 9 10 22 v275 q0 14 -12 23 l-65 51 q-10 9 -10 24 V'+h+' H-8Z')
 }
+function fullCanvasRoom(s,k){
+ let extra=0;
+ try{if(narrow.matches && window!==parent && parent.matchMedia('(max-width:1000px), (pointer:coarse)').matches){
+   const v=parent.visualViewport;
+   const visible=v&&v.scale<=1.02?Math.min(parent.innerHeight,v.height):parent.innerHeight;
+   extra=Math.max(0,innerHeight-visible)/k;
+ }}catch{}
+ s.style.setProperty('--toolbar-room',extra+'px');
+}
 function layout(){
  if(!page)return;
  const W=document.documentElement.clientWidth,H=innerHeight,s=$(page),compact=narrow.matches;
@@ -107,10 +116,15 @@ function layout(){
  if(compact)shapePage(page,h);
  else desktopPaper(page,extra,Math.max(0,(H/scale-h)/2));
  if(page==='journal'){$('byline').oninput();cities.warm()}
- if(page==='collect')s.style.removeProperty('--fit');
+ if(page==='collect'){s.style.removeProperty('--fit');fullCanvasRoom(s,scale)}
  if(page==='collect')s.querySelector('.brand').style.top=Math.max(12,Math.min(h*.08,(h-635)/2,compact?330:48))+'px'
 }
 addEventListener('resize',layout);
+try{if(window!==parent){
+ const onViewport=()=>{if(page==='collect'&&(!parent.visualViewport||parent.visualViewport.scale<=1.02))layout()};
+ parent.addEventListener('resize',onViewport);
+ parent.visualViewport?.addEventListener('resize',onViewport);
+}}catch{}
 const definitions=[
  ['bear','云朵贴纸',57,268,320.76,427.67,-9.19,'92dd1fe9db52bc20.png'],
  ['portrait','站长照片',356,558,382.10,509.46,-12.29,'031da6d6f4a7a929.webp'],
@@ -286,6 +300,7 @@ function turn(id,closing,sourceRect){
 function fitStack(){
  const s=$('collect'),k=Math.min(document.documentElement.clientWidth/1440,innerHeight/730),h=innerHeight/k;
  s.style.setProperty("--bleed",(innerWidth/k-1440)/2+"px");s.style.setProperty('--fit',k);s.style.height=h+'px';s.style.top='0px';
+ fullCanvasRoom(s,k);
  s.querySelector('.brand').style.top=Math.max(12,Math.min(h*.08,(h-635)/2,narrow.matches?330:48))+'px';
 }
 window.routeFolder=(id,passageDuration=0)=>{
