@@ -80,7 +80,7 @@
 #details{display:block;margin-top:36px;font-size:15px;line-height:30px}#details b{font-weight:500}#details:hover b{text-decoration:underline}
 .copyright{position:absolute;right:150px;bottom:30px;font-size:15px}
 #toast{position:fixed;bottom:5vh;left:50%;transform:translateX(-50%);font:14px/1.6 sans-serif;background:#fff;color:#333;padding:9px 20px;box-shadow:0 3px 16px #16406a20;opacity:0;pointer-events:none;transition:opacity .25s;text-align:center;max-width:92vw;width:max-content}#toast.show{opacity:1}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){:where(html:not(.mobile-auto-motion)) *{transition:none!important;animation:none!important}}
 @media(max-aspect-ratio:4/5){
 #collect .brand,#journal .brand{width:1050px;left:115px;height:auto}
 #journal .brand{top:104px}

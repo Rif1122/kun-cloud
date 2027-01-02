@@ -1,5 +1,9 @@
 'use strict';
-const $=id=>document.getElementById(id),desk=$('desk'), reduced=matchMedia('(prefers-reduced-motion: reduce)'),narrow=matchMedia('(max-aspect-ratio:4/5)');
+const $=id=>document.getElementById(id),desk=$('desk'),narrow=matchMedia('(max-aspect-ratio:4/5)');
+const folderDevice=matchMedia('(max-width:1000px), (pointer:coarse)');
+const folderMotionPref=matchMedia('(prefers-reduced-motion: reduce)');
+const reduced={get matches(){return !folderDevice.matches&&folderMotionPref.matches}};
+document.documentElement.classList.toggle('mobile-auto-motion',folderDevice.matches);
 let page='',scale=1,z=30,toasting,photoReady=false;
 // Decode the cloud sea and folder artwork before the first trip through the clouds.
 const horizon=new Image();
