@@ -23,55 +23,80 @@ window.journals={
    await update('put',row);
    if(location.hash!=='#journal'){archives.insert([row]);return}
    archives.insert([row],true);
-   if(!box||!archives.reveal){location.hash='observe';return}
-   // Keep the live journal over the gallery until the moving photo has landed.
+   // Into Focus — keep a single sharp photograph above two separate scenes.
    arriving=true;
-   const root=document.documentElement,animations=[];
-   let ghost;
+   const root=document.documentElement, animations=[], layers=[];
+   let interrupt,timer;
+   const stopped=new Promise(resolve=>{interrupt=resolve});
+   const abort=()=>interrupt();
    const escape=e=>e.preventDefault();
-   view.addEventListener('cancel',escape);
+   const route=()=>{if(location.hash!=='#observe')abort()};
+   const play=(el,frames,duration,delay=0)=>{
+     const a=el.animate(frames,{duration,delay,easing:'cubic-bezier(.42,0,.25,1)',fill:'both'});
+     animations.push(a);
+     return a;
+   };
+   view.addEventListener('cancel',escape,true);
+   addEventListener('hashchange',route);
+   addEventListener('resize',abort);
    try{
      root.setAttribute('data-arriving','');
      history.pushState(null,'','#observe');
      window.dispatchEvent(new HashChangeEvent('hashchange'));
-     archives.reveal();
      const image=document.querySelector('#gallery .current img');
-     if(!image||effects.matches||!view.animate)return;
-     const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-     await Promise.race([image.decode().catch(()=>{}),wait(320)]);
-     if(location.hash!=='#observe'||!view.open)return;
-     const button=image.parentElement;
-     button.getAnimations().filter(a=>a.transitionProperty).forEach(a=>a.finish());
+     if(!image||!box?.width||!box.height||effects.matches||!view.animate||!view.open)return;
+     const source=frame.contentDocument.getElementById('preview');
+     const ghost=new Image();
+     ghost.alt='';ghost.src=source?.currentSrc||source?.src||row.url;
+     const loaded=await Promise.race([
+       Promise.all([image.decode(),ghost.decode()]).then(()=>true),
+       stopped,new Promise(resolve=>{timer=setTimeout(resolve,900)})
+     ]);
+     clearTimeout(timer);
+     if(!loaded||location.hash!=='#observe'||!view.open)return;
      const dest=image.getBoundingClientRect();
-     if(!dest.width||!box.width)return;
-     const animate=(el,keys,duration)=>{
-       const anim=el.animate(keys,{duration,easing:'cubic-bezier(.32,0,.16,1)',fill:'both'});
-       animations.push(anim);return anim;
-     };
-     ghost=document.createElement('img');ghost.alt='';ghost.src=row.url;
-     ghost.style.cssText='position:absolute;pointer-events:none;object-fit:cover;z-index:5;left:'+box.left+'px;top:'+box.top+'px;width:'+box.width+'px;height:'+box.height+'px;transform-origin:0 0';
+     if(!dest.width||!dest.height)return;
+     const veil=document.createElement('div');
+     veil.style.cssText='position:absolute;inset:0;background:#fcfbf7;pointer-events:none';
+     view.prepend(veil);
+     // The frame stays opaque behind the photo until the warm white veil takes over.
+     ghost.style.cssText='position:absolute;pointer-events:none;object-fit:cover;z-index:5;left:0;top:0;will-change:transform';
      view.append(ghost);
+     layers.push(veil,ghost);
      view.classList.add('passing');
-     const end='translate('+(dest.left-box.left)+'px,'+(dest.top-box.top)+'px) scale('+(dest.width/box.width)+','+(dest.height/box.height)+')';
-     const original=frame.contentDocument.getElementById('photo');
-     if(original)animate(original,[{opacity:1},{opacity:0}],165);
-     animate(frame,[{opacity:1,filter:'blur(0)'},{opacity:0,filter:'blur(9px)'}],780);
-     animate(image,[{opacity:0},{opacity:0,offset:.7},{opacity:1}],940);
-     const arrival=animate(ghost,[{transform:'translate(0px,0px) scale(1)',opacity:1},{transform:end,opacity:1,offset:.86},{transform:end,opacity:0}],980);
-     await Promise.race([arrival.finished,wait(1200)]);
+     const photo=frame.contentDocument.getElementById('photo');
+     if(photo)play(photo,[{opacity:0},{opacity:0}],1560);
+     play(image,[{opacity:0},{opacity:0}],1560);
+     play(frame,[{opacity:1,filter:'blur(0px)'},{opacity:0,filter:'blur(12px)'}],500);
+     play(veil,[{opacity:1},{opacity:0}],600,530);
+     const lift=Math.min(84,dest.height*.22);
+     const at=(x,y,w,h)=>({transform:'translate3d('+x+'px,'+y+'px,0)',width:w+'px',height:h+'px'});
+     const landing=at(dest.left,dest.top,dest.width,dest.height);
+     play(ghost,[
+       {...at(box.left,box.top,box.width,box.height),offset:0,easing:'cubic-bezier(.36,0,.19,1)'},
+       {...at(dest.left,dest.top+lift,dest.width,dest.height),offset:.64,easing:'cubic-bezier(.25,0,.18,1)'},
+       landing
+     ],1320).effect.updateTiming({easing:'linear'});
+     const marker=document.querySelector('.marker');
+     if(marker)play(marker,[{transform:'scaleY(1)'},{transform:'scaleY(1.32)'},{transform:'scaleY(1)'}],330,1210);
+     const finish=play(document.querySelector('#focus'),[{opacity:0},{opacity:1}],280,1280);
+     await Promise.race([finish.finished,stopped,new Promise(resolve=>{timer=setTimeout(resolve,1900)})]);
    }catch(err){
      console.warn('Journal transition',err);
      if(location.hash==='#journal')location.hash='observe';
    }finally{
-     animations.forEach(a=>a.cancel());ghost?.remove();
+     clearTimeout(timer);
+     animations.forEach(a=>a.cancel());layers.forEach(el=>el.remove());
      view.classList.remove('passing');root.removeAttribute('data-arriving');
-     arriving=false;view.removeEventListener('cancel',escape);
+     arriving=false;view.removeEventListener('cancel',escape,true);
+     removeEventListener('hashchange',route);
+     removeEventListener('resize',abort);
      if(location.hash==='#observe'){
        sync();
-       const note=document.getElementById('paperText');
-       note.tabIndex=-1;note.style.outline='none';note.focus({preventScroll:true});
+       document.querySelector('#gallery .current')?.focus({preventScroll:true});
      }
    }
+
  }
 };
 let arriving=false;
@@ -101,6 +126,6 @@ function sync(){
   document.dispatchEvent(new Event('home-visible'))
  }
 }
-view.addEventListener('cancel',e=>{e.preventDefault();location.hash=location.hash==='#collect'?'home':'collect'});
+view.addEventListener('cancel',e=>{e.preventDefault();if(arriving)return;location.hash=location.hash==='#collect'?'home':'collect'});
 frame.addEventListener('load',sync);window.addEventListener('hashchange',sync);sync()
 })();
