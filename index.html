@@ -39,7 +39,7 @@
 .corner.br{transform:scaleY(-1) rotate(180deg)}
 .ruler{position:absolute;inset:0;pointer-events:none}
 .ruler img{position:absolute;display:block}
-.marker{position:absolute;left:722px;top:836px;width:2px;height:30px;background:#f70}
+.marker{position:absolute;left:720px;translate:-50% 0;z-index:2;top:836px;width:2px;height:30px;background:#f70}
 .empty{position:absolute;left:0;width:100%;top:550px;text-align:center;color:#777;font-size:13px;font-weight:300;display:none}
 .paper{position:absolute;left:506px;top:200px;width:432px;height:576px;background:#fff;box-shadow:4px 4px 4px #bebebe40;opacity:0;pointer-events:none;z-index:2;transition:opacity .3s}
 .paper.open{opacity:1}
@@ -136,11 +136,11 @@ nav{top:277px;left:78px;right:63px;display:flex;align-items:start;justify-conten
 .menu small{font:12px/1.5 "Courier New",monospace}
 #places{width:210px;left:0}
 #sources{min-width:212px;right:0}
-#zero{position:absolute;top:610px;left:calc(50% - 4.5px);transform:translateX(-50%);width:100px;min-height:48px;font-size:14px;line-height:20px;text-align:center;white-space:nowrap}
+#zero{position:absolute;top:610px;left:calc(50% - 7.5px);transform:translateX(-50%);width:100px;min-height:48px;font-size:14px;line-height:20px;text-align:center;white-space:nowrap}
 #zero span{display:block}
 #zero .mono{font-size:11px;line-height:15px}
 #zero:is(:hover,:focus-visible){color:#ae5200}
-#dial{left:78px;top:826px;height:50px;width:1290px;opacity:0;cursor:ew-resize;margin:0}
+#dial{left:75px;top:826px;height:50px;width:1290px;opacity:0;cursor:ew-resize;margin:0}
 #stage:has(#dial:focus-visible) .marker{outline:1px dotted #444;outline-offset:5px}
 body:has(.paper.open) :is(nav,.house,#dial){visibility:hidden}
 @media(max-aspect-ratio:4/5){
@@ -370,7 +370,7 @@ body:has(.paper.open) :is(nav,.house,#dial){visibility:hidden}
 @media(max-aspect-ratio:4/5){
 
  #stage .ruler .marker{top:930px;height:72px;width:6px}
- #stage .ruler svg{position:absolute;top:950px;left:78px;width:1290px;height:49px}
+ #stage .ruler svg{position:absolute;top:950px;left:75px;width:1290px;height:49px}
 }
 
 @media(max-aspect-ratio:4/5){
@@ -380,11 +380,14 @@ body:has(.paper.open) :is(nav,.house,#dial){visibility:hidden}
  #stage #sourceName,#stage #zero span:first-child,#stage #searchform label{height:51px;line-height:51px}
  #stage #search::placeholder{opacity:1;color:#686868}
 }
-</style><style>@media(min-aspect-ratio:4/5){#stage .ruler svg{position:absolute;top:850px;left:78px;height:15px;width:1290px;overflow:visible}}</style><style>
+</style><style>@media(min-aspect-ratio:4/5){#stage .ruler svg{position:absolute;top:850px;left:75px;height:15px;width:1290px;overflow:visible}}</style><style>
 #landing .nav-copy{display:block;position:absolute;inset:0 auto auto 0;width:max-content}
 #landing .collect .nav-copy{left:auto;right:9px}
 #landing .nav .nav-copy .en{position:relative;display:block;white-space:nowrap}
 #landing .nav .nav-copy .zh{display:flex;justify-content:space-between;letter-spacing:0}
+@media(max-width:1000px),(pointer:coarse){
+ #stage .focus,#stage nav,#stage #source,#stage #zero,#stage #searchform{font-weight:400}
+}
 </style></head>
 <body><button id="play-effects" hidden>开启动效</button>
 <script>
@@ -625,15 +628,26 @@ function refit(){
  resizeFrame=requestAnimationFrame(()=>{if((window.visualViewport?.scale||1)<=1.02){resize();render()}});
 }
 window.addEventListener("resize",refit);resize();
-const ticks=[[78,850.5,0,1290.5],[78,850,13,0],[138,851,13,0],[90,850,6,0],[102,850,6,0],[114,850,6,0],[126,850,6,0],[198,852,13,0],[265,852,13,0],[150,851,6,0],[209,851,6,0],[162,851,6,0],[223,851,6,0],[174,851,6,0],[237,851,6,0],[186,851,6,0],[251,851,6,0],[198,851,13,0],[265,851,13,0],[150,851,6,0],[209,851,6,0],[162,851,6,0],[223,851,6,0],[174,851,6,0],[237,851,6,0],[186,851,6,0],[251,851,6,0],[332,852,13,0],[401,851,13,0],[277,851,6,0],[344,850,6,0],[291,851,6,0],[359,850,6,0],[305,851,6,0],[373,850,6,0],[318,851,6,0],[386,850,6,0],[332,851,13,0],[401,850,13,0],[277,851,6,0],[344,850,6,0],[291,851,6,0],[359,850,6,0],[305,851,6,0],[373,850,6,0],[318,851,6,0],[386,850,6,0],[461,851,13,0],[413,851,6,0],[425,851,6,0],[437,851,6,0],[449,851,6,0],[521,853,13,0],[587,853,13,0],[473,852,6,0],[532,852,6,0],[485,852,6,0],[546,852,6,0],[497,852,6,0],[560,852,6,0],[509,852,6,0],[573,852,6,0],[521,851,13,0],[587,851,13,0],[473,851,6,0],[532,851,6,0],[485,851,6,0],[546,851,6,0],[497,851,6,0],[560,851,6,0],[509,851,6,0],[573,851,6,0],[654,850,13,0],[599,851,6,0],[666,851,6,0],[613,851,6,0],[681,851,6,0],[627,851,6,0],[695,851,6,0],[640,851,6,0],[708,851,6,0],[783,851,13,0],[735,851,6,0],[747,851,6,0],[759,851,6,0],[771,851,6,0],[843,851,13,0],[910,851,13,0],[795,851,6,0],[854,851,6,0],[807,851,6,0],[868,851,6,0],[819,851,6,0],[882,851,6,0],[831,851,6,0],[896,851,6,0],[977,851,13,0],[1046,851,13,0],[922,851,6,0],[989,851,6,0],[936,851,6,0],[1004,851,6,0],[950,851,6,0],[1018,851,6,0],[963,851,6,0],[1031,851,6,0],[1106,851,13,0],[1058,851,6,0],[1070,851,6,0],[1082,851,6,0],[1094,851,6,0],[1166,853,13,0],[1232,851,13,0],[1118,851,6,0],[1177,852,6,0],[1130,852,6,0],[1191,852,6,0],[1142,852,6,0],[1205,852,6,0],[1154,852,6,0],[1218,851,6,0],[1166,851,13,0],[1177,851,6,0],[1130,851,6,0],[1191,851,6,0],[1142,851,6,0],[1205,851,6,0],[1154,851,6,0],[1299,851,13,0],[1368,851,13,0],[1244,851,6,0],[1311,851,6,0],[1258,851,6,0],[1326,851,6,0],[1272,851,6,0],[1340,851,6,0],[1285,851,6,0],[1353,851,6,0],[1326,851,6,0]];const ruler=document.querySelector('#ruler');if(compactDevice){
+const ruler=document.querySelector('#ruler'), marker=ruler.querySelector('.marker');
+{
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
  svg.setAttribute('viewBox','0 0 1290 49');
- svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('width','1290');svg.setAttribute('height','49');
+ svg.setAttribute('preserveAspectRatio','none');
  let d='M0 1.5H1290';
  for(let i=0;i<=100;i++)d+='M'+(1.5+i*12.87)+' 1.5V'+(i%5?24:49);
  path.setAttribute('d',d);path.setAttribute('stroke','#222');path.setAttribute('stroke-width','3');
  svg.append(path);ruler.append(svg)
-}else ticks.forEach(([x,y,h,w])=>{const img=document.createElement('img');img.src=images[(h===0?'595f879e1b2bffaa.svg':h===13?'f44db85d0a7856ee.svg':'9aa1ccead75d22a6.svg')];img.style.left=(h===0?x:x-.5)+'px';img.style.top=(h===0?y-.5:y)+'px';ruler.append(img)});
+}
+function rulerPosition(){
+ const last=list.length-1;
+ if(last<1)return 720;
+ const center=list.indexOf(origin);
+ // K00 stays on the central tick even after new journals are added.
+ const fraction=center>0 && center<last
+   ? (pos<=center ? pos/center : 1+(pos-center)/(last-center))/2
+   : pos/last;
+ return 76.5+1287*fraction;
+}
 function construct(){
   gallery.replaceChildren();
   const buttons=document.createDocumentFragment();
@@ -774,7 +788,7 @@ function updateDial(){
  const i=Math.round(pos), n=list.length;
  dial.max=Math.max(0,n-1);dial.value=i;dial.disabled=n<2;
  if(!n)dial.removeAttribute('aria-valuetext');
- document.querySelector('.marker').style.left=(n<2?722:78+1290*pos/(n-1))+'px';
+ marker.style.left=rulerPosition()+'px';
  el('zero').hidden=false;
 }
 function group(){
