@@ -110,6 +110,13 @@ function sync(){
  const through=active&&hash==='collect'&&requested&&!effects.matches&&!!frame.animate;
  if(!active||hash!=='collect'){requested=false;finishPassage?.();finishPassage=null}
  if(active){
+  if(frame.dataset.folderSrc){
+   const src=frame.dataset.folderSrc;delete frame.dataset.folderSrc;
+   frame.src=src;
+   if(!view.open)view.showModal();
+   return;
+  }
+  if(frame.contentWindow && !frame.contentWindow.routeFolder && compactDevice)return;
   if(through&&!frame.contentWindow.routeFolder)return;
   requested=false;
   const source={image:document.getElementById('home-cloud')};
