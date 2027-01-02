@@ -440,3 +440,16 @@ html.stack-view,html.stack-view body,html.stack-view #desk{overflow:clip;overflo
  #profile #record .pet{top:2250px}
  #profile #record .songs{top:2280px}
 }
+@media(max-aspect-ratio:4/5){
+ #journal #city,#journal #city:focus{font-size:40px;line-height:52px;-webkit-text-size-adjust:100%}
+ #journal #upload,#journal #capture{padding-inline:0;font-size:36px}
+ #journal #wish{left:0;padding-inline:0}
+ #journal #byline,#journal #byline:focus{font-size:40px}
+}
+@media(max-aspect-ratio:4/5){
+ #journal #cities{font-size:38px;line-height:1.35;max-height:600px;overflow:auto;background:#fafcfd;backdrop-filter:none;-webkit-backdrop-filter:none}
+ #journal #cities li{padding:42px 22px}
+ #journal #upload,#journal #capture,#journal #wish,#journal #wish:focus{font-size:37px;line-height:54px}
+ #journal #upload{text-align:left}
+ #journal #capture{text-align:right}
+}
